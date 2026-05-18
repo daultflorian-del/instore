@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>La digitalisation des rayons — Présentation orale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,400;1,9..144,700;1,9..144,900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #fcfaf6;
+  --paper-warm: #f4ede0;
+  --paper-deep: #ebe2d0;
+  --ink: #1a1a1a;
+  --ink-soft: #2d2d2d;
+  --text: #2a2622;
+  --muted: #6b6356;
+  --muted-light: #9b9388;
+  --rule: #1a1a1a;
+  --vermillon: #c8341b;
+  --vermillon-deep: #9c2614;
+  --gold: #b8893f;
+  --bg-tint: #f0e8d6;
+  --grid-line: rgba(26,26,26,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: 'Fraunces', 'Georgia', serif;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* Subtle grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+}
+
+/* === FIXED UI === */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--vermillon);
+  width: 0%;
+  z-index: 100;
+  transition: width 0.1s linear;
+}
+
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 50;
+  background: rgba(252, 250, 246, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--grid-line);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.masthead.visible { opacity: 1; }
+
+.masthead .brand {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
+.masthead .brand span { color: var(--vermillon); }
+.masthead .right { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
+
+/* === SIDE NAV === */
+.side-nav {
+  position: fixed;
+  right: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.side-nav.visible { opacity: 1; }
+
+.side-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  cursor: pointer;
+  justify-content: flex-end;
+}
+
+.side-nav-item .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+
+.side-nav-item:hover .label { opacity: 1; }
+.side-nav-item.active .label { opacity: 1; color: var(--vermillon); }
+
+.side-nav-item .dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.side-nav-item.active .dot { background: var(--vermillon); border-color: var(--vermillon); }
+.side-nav-item.passed .dot { background: var(--ink); }
+
+/* === KEYBOARD HINT === */
+.kbd-hint {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 2rem;
+  z-index: 50;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.kbd-hint.visible { opacity: 0.7; }
+.kbd-hint kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--muted-light);
+  border-radius: 3px;
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 0.7rem;
+  color: var(--ink);
+  margin: 0 2px;
+}
+
+/* === NOTES PANEL (PRESENTER MODE) === */
+.notes-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.5rem 2.5rem 1.8rem;
+  z-index: 99;
+  font-family: 'Inter', sans-serif;
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.3);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.notes-panel.visible { transform: translateY(0); }
+
+.notes-panel .notes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+}
+
+.notes-panel .notes-section-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--paper);
+}
+
+.notes-panel .notes-body {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--paper);
+  max-width: 90ch;
+}
+
+.notes-panel .notes-body strong {
+  color: var(--vermillon);
+  font-weight: 500;
+}
+
+.notes-panel .close-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted-light);
+}
+
+/* === SECTION BASE === */
+section {
+  position: relative;
+  width: 100%;
+  z-index: 5;
+}
+
+.fullscreen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 4rem 2.5rem; }
+
+.contained { padding: 6rem 2.5rem; }
+
+.inner {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* === KICKERS / NUMBERS === */
+.act-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 600;
+}
+.act-num::before {
+  content: '';
+  width: 30px;
+  height: 1px;
+  background: var(--vermillon);
+}
+
+h2.section-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+  max-width: 18ch;
+}
+h2.section-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--vermillon);
+}
+
+h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+}
+
+p.lead {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  line-height: 1.4;
+  color: var(--ink-soft);
+  max-width: 55ch;
+}
+
+/* === FADE-IN ANIMATIONS === */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal.d1 { transition-delay: 0.1s; }
+.reveal.d2 { transition-delay: 0.25s; }
+.reveal.d3 { transition-delay: 0.4s; }
+.reveal.d4 { transition-delay: 0.55s; }
+.reveal.d5 { transition-delay: 0.7s; }
+.reveal.d6 { transition-delay: 0.85s; }
+
+/* === INTRO VIDEO === */
+#intro-video {
+  background: #0a0908;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2.5rem;
+}
+
+#intro-video::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.video-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.video-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(252,250,246,0.7);
+}
+
+.video-topline-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.video-topline-left::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: var(--vermillon);
+}
+.video-topline-right {
+  color: var(--vermillon);
+  font-weight: 600;
+}
+
+.video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(252,250,246,0.08);
+}
+
+.video-thumb {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  transition: filter 0.3s;
+}
+
+.video-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10,9,8,0.5) 0%, rgba(10,9,8,0.7) 100%);
+  z-index: 1;
+}
+
+.video-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.video-thumb:hover { filter: brightness(1.1); }
+
+.play-button {
+  position: relative;
+  z-index: 2;
+  width: clamp(80px, 12vw, 140px);
+  height: clamp(80px, 12vw, 140px);
+  border-radius: 50%;
+  background: rgba(200, 52, 27, 0.95);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+  box-shadow: 0 10px 40px rgba(200, 52, 27, 0.5);
+}
+
+.play-button::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 52, 27, 0.4);
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.play-button::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 52, 27, 0.25);
+  animation: pulse-ring 2s ease-out infinite 0.6s;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.play-button:hover {
+  transform: scale(1.08);
+  background: var(--vermillon);
+}
+
+.play-icon {
+  width: 0;
+  height: 0;
+  border-left: clamp(20px, 3vw, 36px) solid #fcfaf6;
+  border-top: clamp(14px, 2vw, 24px) solid transparent;
+  border-bottom: clamp(14px, 2vw, 24px) solid transparent;
+  margin-left: clamp(6px, 0.8vw, 10px);
+}
+
+.video-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.video-iframe.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.video-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  color: #fcfaf6;
+  flex-wrap: wrap;
+}
+
+.video-caption-left {
+  flex: 1;
+  min-width: 300px;
+}
+
+.video-caption h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.8rem;
+  color: #fcfaf6;
+}
+
+.video-caption h2 em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vermillon);
+}
+
+.video-caption p {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.5;
+  color: rgba(252,250,246,0.75);
+  max-width: 55ch;
+}
+
+.video-scroll-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(252,250,246,0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.video-scroll-hint .line-down {
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(to bottom, var(--vermillon), transparent);
+  animation: line-fall 2s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+  #intro-video { padding: 2rem 1.2rem; }
+  .video-caption { flex-direction: column; align-items: flex-start; }
+}
+
+/* === COVER CINÉMA === */
+#cover {
+  background: #0a0908;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  min-height: 100vh;
+  display: block;
+}
+
+/* Background layered scene — magasin la nuit */
+.cover-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cover-scene svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Cinéma vignette */
+.cover-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 35%, rgba(10,9,8,0.5) 75%, rgba(10,9,8,0.95) 100%),
+    linear-gradient(to bottom, rgba(10,9,8,0.3) 0%, transparent 30%, transparent 70%, rgba(10,9,8,0.85) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Cinematic film grain */
+.cover-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 5;
+  animation: grain-shift 0.4s steps(3) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-2%, 1%); }
+  66% { transform: translate(1%, -2%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Pulse for the highlighted ESL tags */
+@keyframes esl-pulse {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #c8341b); }
+  50% { opacity: 0.4; filter: drop-shadow(0 0 14px #c8341b); }
+}
+
+.esl-tag { animation: esl-pulse 2.4s ease-in-out infinite; }
+.esl-tag.t2 { animation-delay: 0.6s; }
+.esl-tag.t3 { animation-delay: 1.2s; }
+.esl-tag.t4 { animation-delay: 1.8s; }
+
+/* Signal wave */
+@keyframes signal-expand {
+  0% { transform: scale(0.3); opacity: 0.8; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.signal-arc {
+  transform-origin: center;
+  animation: signal-expand 2.4s ease-out infinite;
+}
+.signal-arc.s2 { animation-delay: 0.6s; }
+.signal-arc.s3 { animation-delay: 1.2s; }
+
+/* Slow zoom on the whole scene */
+@keyframes slow-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.cover-scene .scene-inner {
+  position: absolute;
+  inset: 0;
+  animation: slow-zoom 20s ease-in-out infinite alternate;
+}
+
+/* Content overlay */
+.cover-inner {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 3.5rem 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  color: #fcfaf6;
+}
+
+.cover-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.cover-topline-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: rgba(252,250,246,0.7);
+}
+
+.cover-topline-left::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: var(--vermillon);
+}
+
+.cover-topline-right {
+  text-align: right;
+  color: var(--vermillon);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.cover-topline-right .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--vermillon);
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  animation: rec-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes rec-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.cover-middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1100px;
+}
+
+.cover-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cover-eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--vermillon), transparent);
+  max-width: 200px;
+}
+
+h1.cover-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: clamp(2.8rem, 9vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: #fcfaf6;
+  margin-bottom: 1.5rem;
+  text-shadow: 0 4px 30px rgba(0,0,0,0.5);
+}
+
+h1.cover-title .line1 { display: block; font-weight: 300; }
+h1.cover-title .line2 { display: block; font-weight: 300; padding-left: clamp(2rem, 6vw, 6rem); }
+h1.cover-title .line3 { display: block; }
+
+h1.cover-title .ital {
+  font-style: italic;
+  font-weight: 900;
+  color: var(--vermillon);
+  display: inline-block;
+  position: relative;
+}
+
+h1.cover-title .ital::after {
+  content: '';
+  position: absolute;
+  left: -0.1em;
+  right: -0.05em;
+  bottom: 0.12em;
+  height: 0.04em;
+  background: var(--vermillon);
+  opacity: 0.4;
+}
+
+.cover-deck {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+  line-height: 1.35;
+  color: rgba(252,250,246,0.85);
+  max-width: 56ch;
+  margin-top: 1.5rem;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+}
+
+.cover-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(252,250,246,0.15);
+}
+
+.cover-byline {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: rgba(252,250,246,0.65);
+  display: flex;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.cover-byline strong {
+  display: block;
+  color: #fcfaf6;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.2rem;
+}
+
+.cover-byline .item {
+  border-left: 1px solid rgba(252,250,246,0.2);
+  padding-left: 1.2rem;
+}
+.cover-byline .item:first-child { border-left: none; padding-left: 0; }
+
+.scroll-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(252,250,246,0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.scroll-hint .line-down {
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(to bottom, var(--vermillon), transparent);
+  animation: line-fall 2s ease-in-out infinite;
+}
+
+@keyframes line-fall {
+  0% { transform: scaleY(0.2); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0.2); transform-origin: bottom; }
+}
+
+@media (max-width: 768px) {
+  .cover-inner { padding: 3rem 1.2rem 2rem; }
+  h1.cover-title .line2 { padding-left: 0; }
+  .cover-bottom { flex-direction: column; align-items: flex-start; }
+  .cover-byline { gap: 1.2rem; }
+  .cover-byline .item { border-left: none; padding-left: 0; }
+}
+
+/* === PROBLEM SECTION === */
+#problem {
+  background: var(--paper);
+}
+
+.problem-quote {
+  position: relative;
+  padding: 2rem 0;
+}
+
+.problem-quote::before {
+  content: '«';
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: 14rem;
+  line-height: 0.5;
+  color: var(--vermillon);
+  opacity: 0.15;
+  position: absolute;
+  top: -2rem;
+  left: -3rem;
+}
+
+.problem-quote p {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+  line-height: 1.2;
+  color: var(--ink);
+  max-width: 22ch;
+  letter-spacing: -0.02em;
+}
+
+.problem-quote p strong {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--vermillon);
+}
+
+/* === BIG STAT === */
+.big-stat-section {
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.big-stat-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0, transparent 79px, rgba(252,250,246,0.04) 79px, rgba(252,250,246,0.04) 80px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 79px, rgba(252,250,246,0.04) 79px, rgba(252,250,246,0.04) 80px);
+  pointer-events: none;
+}
+
+.big-stat-inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 1100px;
+}
+
+.big-stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+  margin-bottom: 2rem;
+}
+
+.big-stat-number {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: clamp(6rem, 18vw, 16rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--paper);
+  margin-bottom: 1.5rem;
+}
+
+.big-stat-number .ital {
+  font-style: italic;
+  font-weight: 900;
+  color: var(--vermillon);
+}
+
+.big-stat-caption {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  color: var(--paper);
+  max-width: 40ch;
+  margin: 0 auto;
+  line-height: 1.4;
+}
+
+/* === STATS GRID === */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 3rem;
+  border-top: 1px solid var(--rule);
+}
+
+.stat-cell {
+  padding: 2rem 1.5rem 1.5rem;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.stat-cell:last-child { border-right: none; }
+
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  margin-bottom: 0.6rem;
+}
+.stat-num .ital { font-style: italic; color: var(--vermillon); }
+.stat-num .unit { font-size: 0.45em; color: var(--ink); margin-left: 0.15em; }
+
+.stat-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* === EDGESENSE (THE WOW) === */
+#edgesense {
+  background: var(--paper-warm);
+  padding: 6rem 2.5rem;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+#edgesense::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  right: -15%;
+  width: 600px;
+  height: 600px;
+  border: 1px solid var(--vermillon);
+  border-radius: 50%;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+#edgesense::after {
+  content: '';
+  position: absolute;
+  bottom: 5%;
+  left: -10%;
+  width: 400px;
+  height: 400px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.edge-hero {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 4rem;
+}
+
+.edge-diagram {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.edge-card {
+  background: var(--paper);
+  padding: 2rem 1.8rem;
+  border-top: 3px solid var(--vermillon);
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+}
+
+.edge-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(26,26,26,0.08);
+}
+
+.edge-card .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+  margin-bottom: 0.8rem;
+  font-weight: 600;
+}
+
+.edge-card h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+
+.edge-card p {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin-bottom: 1rem;
+}
+
+.edge-card .clients {
+  padding-top: 1rem;
+  border-top: 1px solid var(--grid-line);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.edge-card .clients strong { color: var(--vermillon); font-weight: 600; }
+
+.edge-results {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--ink);
+  position: relative;
+  z-index: 2;
+}
+
+.edge-results-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.edge-result {
+  padding: 1.5rem 1.2rem;
+  border-right: 1px solid var(--grid-line);
+}
+.edge-result:last-child { border-right: none; }
+
+.edge-result .big {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--vermillon);
+  font-style: italic;
+  letter-spacing: -0.03em;
+}
+
+.edge-result .who {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0.4rem 0 0.3rem;
+  font-weight: 600;
+}
+
+.edge-result .what {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* === ALLIANCES TIMELINE === */
+#alliances {
+  background: var(--paper);
+}
+
+.timeline {
+  margin-top: 3rem;
+  position: relative;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 110px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 2.5rem;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--grid-line);
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 106px;
+  top: 2.4rem;
+  width: 9px;
+  height: 9px;
+  background: var(--vermillon);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.timeline-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+  padding-top: 0.2rem;
+  font-weight: 600;
+}
+
+.timeline-content h4 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.timeline-content p {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+
+/* === MECHANIC SECTION === */
+#mechanic {
+  background: var(--paper-warm);
+}
+
+.mech-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  margin-top: 3rem;
+}
+
+.mech-card {
+  background: var(--paper);
+  padding: 2.5rem 2rem;
+  border-left: 3px solid var(--vermillon);
+}
+
+.mech-card .num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--vermillon);
+  margin-bottom: 1rem;
+}
+
+.mech-card h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.mech-card p {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.mech-card ul {
+  list-style: none;
+  margin-top: 1rem;
+  padding: 0;
+}
+.mech-card li {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  padding: 0.4rem 0 0.4rem 1.2rem;
+  position: relative;
+}
+.mech-card li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--vermillon);
+  font-weight: 700;
+}
+
+/* === BENCHMARK === */
+#benchmark { background: var(--paper); }
+
+.countries {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.country {
+  padding: 1.8rem;
+  background: var(--paper-warm);
+  border-top: 2px solid var(--ink);
+  font-family: 'Inter', sans-serif;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.country:hover { transform: translateY(-4px); border-top-color: var(--vermillon); }
+
+.country.france {
+  background: rgba(200, 52, 27, 0.08);
+  border-top-color: var(--vermillon);
+  grid-column: span 2;
+}
+
+.country .name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--vermillon);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.country p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.country p strong { color: var(--ink); font-weight: 600; }
+
+/* === FAILS / WINS === */
+#fails { background: var(--paper-warm); }
+
+.fails-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.fails-card {
+  padding: 2rem 1.8rem;
+  background: var(--paper);
+  border-top: 3px solid;
+  font-family: 'Inter', sans-serif;
+  transition: transform 0.3s;
+}
+
+.fails-card:hover { transform: translateY(-4px); }
+
+.fails-card.bad { border-top-color: var(--vermillon); }
+.fails-card.good { border-top-color: var(--ink); }
+.fails-card.future { border-top-color: var(--gold); }
+.fails-card.warn { border-top-color: var(--vermillon-deep); background: rgba(200, 52, 27, 0.04); }
+
+.fails-card h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  margin-bottom: 0.8rem;
+  letter-spacing: -0.01em;
+}
+
+.fails-card .symbol {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 0.9em;
+  color: var(--vermillon);
+  margin-right: 0.3rem;
+}
+
+.fails-card p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* === ENJEUX === */
+#enjeux { background: var(--ink); color: var(--paper); }
+
+#enjeux h2.section-title { color: var(--paper); }
+#enjeux .act-num { color: var(--vermillon); }
+#enjeux p.lead { color: var(--paper-warm); }
+
+.enjeux-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 3rem;
+  border-top: 1px solid rgba(252,250,246,0.2);
+}
+
+.enjeu {
+  padding: 2.5rem 1.8rem;
+  border-right: 1px solid rgba(252,250,246,0.2);
+  border-bottom: 1px solid rgba(252,250,246,0.2);
+}
+.enjeu:last-child { border-right: none; }
+
+.enjeu .big-num {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--vermillon);
+  margin-bottom: 1rem;
+  letter-spacing: -0.04em;
+}
+
+.enjeu h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--paper);
+  margin-bottom: 0.8rem;
+}
+
+.enjeu p {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--paper-warm);
+}
+
+.enjeu p strong { color: var(--vermillon); font-weight: 500; }
+
+/* === CONCLUSION === */
+#conclusion {
+  background: var(--paper-warm);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+#conclusion::before {
+  content: '∎';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Fraunces', serif;
+  font-size: 40rem;
+  color: var(--vermillon);
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.conclusion-inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+}
+
+.conclusion-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--vermillon);
+  margin-bottom: 2.5rem;
+}
+
+.conclusion-statement {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 3rem;
+  letter-spacing: -0.03em;
+}
+
+.conclusion-statement strong {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--vermillon);
+}
+
+.conclusion-tagline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--ink);
+  display: inline-block;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+  .cover-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .stats-grid, .edge-results-grid, .enjeux-grid { grid-template-columns: 1fr 1fr; }
+  .edge-diagram, .mech-grid, .fails-grid, .countries { grid-template-columns: 1fr; }
+  .country.france { grid-column: auto; }
+  .side-nav { display: none; }
+  .masthead { padding: 0.8rem 1.2rem; font-size: 0.65rem; }
+  .fullscreen, .contained { padding: 4rem 1.2rem; }
+  .timeline::before { left: 0; }
+  .timeline-item { grid-template-columns: 1fr; gap: 0.5rem; padding-left: 1.5rem; }
+  .timeline-item::before { left: -4px; }
+  .kbd-hint { display: none; }
+}
+
+@media (max-width: 600px) {
+  .stats-grid, .edge-results-grid, .enjeux-grid { grid-template-columns: 1fr; }
+  .stat-cell, .edge-result, .enjeu { border-right: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="progress"></div>
+
+<header class="masthead" id="masthead">
+  <div class="brand">Le<span>Linéaire</span> <span style="color:var(--muted);font-weight:400;font-style:normal">— Édition spéciale</span></div>
+  <div class="right">Présentation · 20 min · Mai 2026</div>
+</header>
+
+<nav class="side-nav" id="sideNav"></nav>
+
+<div class="kbd-hint" id="kbdHint">
+  <kbd>N</kbd> notes  ·  <kbd>↓</kbd><kbd>↑</kbd> sections  ·  <kbd>F</kbd> plein écran
+</div>
+
+<div class="notes-panel" id="notes">
+  <div class="notes-header">
+    <span>Notes du présentateur · <span class="notes-section-name" id="notesSection">Couverture</span></span>
+    <span class="close-hint">Appuyer sur <kbd style="color:var(--vermillon)">N</kbd> pour fermer</span>
+  </div>
+  <div class="notes-body" id="notesBody"></div>
+</div>
+
+<!-- ============ COVER CINÉMA ============ -->
+<section id="cover" data-section="Couverture" data-notes="<strong>Ouverture (1 min)</strong> — Bonjour. Aujourd'hui je vais vous parler d'une mutation discrète mais massive : celle qui transforme nos rayons de supermarché en inventaire publicitaire programmatique. <br><br>Le point de départ est simple : <strong>90% des achats se font encore en magasin physique</strong>. Pendant vingt ans, l'industrie publicitaire a investi le digital. Désormais, elle fait le chemin inverse : elle digitalise le physique. <br><br>20 minutes pour comprendre comment, pourquoi maintenant, et qui va capter la valeur.">
+
+  <!-- Background scene: night-time supermarket aisle, stylized -->
+  <div class="cover-scene">
+    <div class="scene-inner">
+      <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <!-- Floor gradient -->
+          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a1714"/>
+            <stop offset="1" stop-color="#050403"/>
+          </linearGradient>
+          <!-- Back wall gradient with subtle glow -->
+          <radialGradient id="backwall" cx="50%" cy="55%" r="60%">
+            <stop offset="0" stop-color="#2a2520"/>
+            <stop offset="0.6" stop-color="#15110d"/>
+            <stop offset="1" stop-color="#0a0908"/>
+          </radialGradient>
+          <!-- Side shelf gradient -->
+          <linearGradient id="leftShelf" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#1d1916"/>
+            <stop offset="1" stop-color="#0e0c0a"/>
+          </linearGradient>
+          <linearGradient id="rightShelf" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0e0c0a"/>
+            <stop offset="1" stop-color="#1d1916"/>
+          </linearGradient>
+          <!-- Product warm glow -->
+          <linearGradient id="prod" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f4ede0" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#9c8866" stop-opacity="0.6"/>
+          </linearGradient>
+          <linearGradient id="prodAlt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c4a878" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#6b5640" stop-opacity="0.5"/>
+          </linearGradient>
+          <!-- Ceiling light glow -->
+          <radialGradient id="ceilingLight" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff4d6" stop-opacity="0.4"/>
+            <stop offset="1" stop-color="#fff4d6" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Back wall -->
+        <rect x="0" y="0" width="1600" height="900" fill="url(#backwall)"/>
+
+        <!-- Floor (perspective) -->
+        <polygon points="0,650 1600,650 1600,900 0,900" fill="url(#floor)"/>
+        <!-- Floor perspective lines -->
+        <g stroke="#2a2520" stroke-width="1" opacity="0.4">
+          <line x1="0" y1="700" x2="1600" y2="700"/>
+          <line x1="0" y1="760" x2="1600" y2="760"/>
+          <line x1="0" y1="830" x2="1600" y2="830"/>
+        </g>
+        <!-- Vanishing point perspective rays -->
+        <g stroke="#3a342c" stroke-width="0.5" opacity="0.35">
+          <line x1="0" y1="900" x2="800" y2="500"/>
+          <line x1="200" y1="900" x2="800" y2="500"/>
+          <line x1="400" y1="900" x2="800" y2="500"/>
+          <line x1="1600" y1="900" x2="800" y2="500"/>
+          <line x1="1400" y1="900" x2="800" y2="500"/>
+          <line x1="1200" y1="900" x2="800" y2="500"/>
+        </g>
+
+        <!-- Ceiling lights -->
+        <g>
+          <ellipse cx="300" cy="80" rx="180" ry="80" fill="url(#ceilingLight)"/>
+          <ellipse cx="800" cy="60" rx="200" ry="90" fill="url(#ceilingLight)"/>
+          <ellipse cx="1300" cy="80" rx="180" ry="80" fill="url(#ceilingLight)"/>
+          <rect x="220" y="40" width="160" height="6" fill="#fff4d6" opacity="0.7"/>
+          <rect x="720" y="30" width="160" height="6" fill="#fff4d6" opacity="0.8"/>
+          <rect x="1220" y="40" width="160" height="6" fill="#fff4d6" opacity="0.7"/>
+        </g>
+
+        <!-- LEFT SHELF UNIT (closest, largest) -->
+        <g>
+          <!-- Shelf structure -->
+          <rect x="20" y="280" width="380" height="400" fill="url(#leftShelf)"/>
+          <!-- Shelf horizontal rails -->
+          <rect x="20" y="380" width="380" height="3" fill="#3a342c"/>
+          <rect x="20" y="480" width="380" height="3" fill="#3a342c"/>
+          <rect x="20" y="580" width="380" height="3" fill="#3a342c"/>
+          <rect x="20" y="678" width="380" height="3" fill="#3a342c"/>
+
+          <!-- Products row 1 -->
+          <g opacity="0.9">
+            <rect x="40" y="310" width="40" height="65" fill="url(#prod)"/>
+            <rect x="90" y="320" width="36" height="55" fill="url(#prodAlt)"/>
+            <rect x="135" y="305" width="42" height="70" fill="url(#prod)"/>
+            <rect x="185" y="315" width="38" height="60" fill="url(#prodAlt)"/>
+            <rect x="232" y="308" width="40" height="67" fill="url(#prod)"/>
+            <rect x="282" y="312" width="38" height="63" fill="url(#prodAlt)"/>
+            <rect x="328" y="305" width="42" height="70" fill="url(#prod)"/>
+          </g>
+          <!-- Products row 2 -->
+          <g opacity="0.9">
+            <rect x="40" y="410" width="44" height="65" fill="url(#prodAlt)"/>
+            <rect x="92" y="415" width="40" height="60" fill="url(#prod)"/>
+            <rect x="140" y="408" width="42" height="67" fill="url(#prodAlt)"/>
+            <rect x="190" y="412" width="38" height="63" fill="url(#prod)"/>
+            <rect x="236" y="408" width="42" height="67" fill="url(#prodAlt)"/>
+            <rect x="286" y="415" width="38" height="60" fill="url(#prod)"/>
+            <rect x="332" y="408" width="42" height="67" fill="url(#prodAlt)"/>
+          </g>
+          <!-- Products row 3 -->
+          <g opacity="0.85">
+            <rect x="40" y="508" width="40" height="65" fill="url(#prod)"/>
+            <rect x="88" y="512" width="42" height="61" fill="url(#prodAlt)"/>
+            <rect x="138" y="505" width="40" height="68" fill="url(#prod)"/>
+            <rect x="186" y="510" width="44" height="63" fill="url(#prodAlt)"/>
+            <rect x="238" y="508" width="40" height="65" fill="url(#prod)"/>
+            <rect x="286" y="512" width="42" height="61" fill="url(#prodAlt)"/>
+            <rect x="336" y="505" width="40" height="68" fill="url(#prod)"/>
+          </g>
+          <!-- Products row 4 -->
+          <g opacity="0.8">
+            <rect x="40" y="608" width="42" height="63" fill="url(#prodAlt)"/>
+            <rect x="90" y="612" width="40" height="59" fill="url(#prod)"/>
+            <rect x="138" y="605" width="44" height="66" fill="url(#prodAlt)"/>
+            <rect x="190" y="610" width="40" height="61" fill="url(#prod)"/>
+            <rect x="238" y="605" width="42" height="66" fill="url(#prodAlt)"/>
+            <rect x="288" y="610" width="40" height="61" fill="url(#prod)"/>
+            <rect x="336" y="605" width="42" height="66" fill="url(#prodAlt)"/>
+          </g>
+
+          <!-- ESL price tags (some highlighted in vermillon) -->
+          <g>
+            <rect x="55" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="105" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="150" y="378" width="22" height="9" fill="#c8341b" class="esl-tag"/>
+            <rect x="200" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="247" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="297" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="343" y="378" width="22" height="9" fill="#3a342c"/>
+
+            <rect x="50" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="100" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="148" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="200" y="478" width="22" height="9" fill="#c8341b" class="esl-tag t2"/>
+            <rect x="248" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="296" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="345" y="478" width="22" height="9" fill="#3a342c"/>
+
+            <rect x="48" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="98" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="148" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="196" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="248" y="578" width="22" height="9" fill="#c8341b" class="esl-tag t3"/>
+            <rect x="296" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="346" y="578" width="22" height="9" fill="#3a342c"/>
+          </g>
+
+          <!-- Signal arcs above one highlighted ESL -->
+          <g fill="none" stroke="#c8341b" stroke-width="1" opacity="0.6">
+            <circle cx="161" cy="383" r="14" class="signal-arc"/>
+            <circle cx="161" cy="383" r="14" class="signal-arc s2"/>
+            <circle cx="161" cy="383" r="14" class="signal-arc s3"/>
+          </g>
+          <g fill="none" stroke="#c8341b" stroke-width="1" opacity="0.6">
+            <circle cx="259" cy="583" r="14" class="signal-arc s2"/>
+            <circle cx="259" cy="583" r="14" class="signal-arc s3"/>
+          </g>
+        </g>
+
+        <!-- CENTRAL AISLE perspective shelving (smaller, further away) -->
+        <g opacity="0.7">
+          <rect x="540" y="380" width="200" height="270" fill="url(#leftShelf)"/>
+          <rect x="540" y="430" width="200" height="2" fill="#3a342c"/>
+          <rect x="540" y="490" width="200" height="2" fill="#3a342c"/>
+          <rect x="540" y="550" width="200" height="2" fill="#3a342c"/>
+          <rect x="540" y="610" width="200" height="2" fill="#3a342c"/>
+
+          <g>
+            <rect x="555" y="395" width="22" height="34" fill="url(#prod)" opacity="0.85"/>
+            <rect x="583" y="400" width="20" height="29" fill="url(#prodAlt)" opacity="0.85"/>
+            <rect x="609" y="395" width="22" height="34" fill="url(#prod)" opacity="0.85"/>
+            <rect x="637" y="398" width="20" height="31" fill="url(#prodAlt)" opacity="0.85"/>
+            <rect x="663" y="395" width="22" height="34" fill="url(#prod)" opacity="0.85"/>
+            <rect x="691" y="400" width="20" height="29" fill="url(#prodAlt)" opacity="0.85"/>
+            <rect x="717" y="395" width="22" height="34" fill="url(#prod)" opacity="0.85"/>
+          </g>
+          <g>
+            <rect x="555" y="455" width="22" height="32" fill="url(#prodAlt)" opacity="0.8"/>
+            <rect x="583" y="458" width="20" height="29" fill="url(#prod)" opacity="0.8"/>
+            <rect x="609" y="455" width="22" height="32" fill="url(#prodAlt)" opacity="0.8"/>
+            <rect x="637" y="458" width="20" height="29" fill="url(#prod)" opacity="0.8"/>
+            <rect x="663" y="455" width="22" height="32" fill="url(#prodAlt)" opacity="0.8"/>
+            <rect x="691" y="458" width="20" height="29" fill="url(#prod)" opacity="0.8"/>
+            <rect x="717" y="455" width="22" height="32" fill="url(#prodAlt)" opacity="0.8"/>
+          </g>
+          <g>
+            <rect x="555" y="515" width="22" height="32" fill="url(#prod)" opacity="0.75"/>
+            <rect x="583" y="518" width="20" height="29" fill="url(#prodAlt)" opacity="0.75"/>
+            <rect x="609" y="515" width="22" height="32" fill="url(#prod)" opacity="0.75"/>
+            <rect x="637" y="518" width="20" height="29" fill="url(#prodAlt)" opacity="0.75"/>
+            <rect x="663" y="515" width="22" height="32" fill="url(#prod)" opacity="0.75"/>
+            <rect x="691" y="518" width="20" height="29" fill="url(#prodAlt)" opacity="0.75"/>
+            <rect x="717" y="515" width="22" height="32" fill="url(#prod)" opacity="0.75"/>
+          </g>
+          <g>
+            <rect x="555" y="575" width="22" height="32" fill="url(#prodAlt)" opacity="0.7"/>
+            <rect x="583" y="578" width="20" height="29" fill="url(#prod)" opacity="0.7"/>
+            <rect x="609" y="575" width="22" height="32" fill="url(#prodAlt)" opacity="0.7"/>
+            <rect x="637" y="578" width="20" height="29" fill="url(#prod)" opacity="0.7"/>
+            <rect x="663" y="575" width="22" height="32" fill="url(#prodAlt)" opacity="0.7"/>
+            <rect x="691" y="578" width="20" height="29" fill="url(#prod)" opacity="0.7"/>
+            <rect x="717" y="575" width="22" height="32" fill="url(#prodAlt)" opacity="0.7"/>
+          </g>
+
+          <!-- ESL tags central aisle -->
+          <g>
+            <rect x="595" y="431" width="12" height="6" fill="#c8341b" class="esl-tag t4"/>
+            <rect x="649" y="491" width="12" height="6" fill="#3a342c"/>
+            <rect x="703" y="551" width="12" height="6" fill="#3a342c"/>
+          </g>
+        </g>
+
+        <!-- RIGHT SHELF UNIT -->
+        <g>
+          <rect x="1200" y="280" width="380" height="400" fill="url(#rightShelf)"/>
+          <rect x="1200" y="380" width="380" height="3" fill="#3a342c"/>
+          <rect x="1200" y="480" width="380" height="3" fill="#3a342c"/>
+          <rect x="1200" y="580" width="380" height="3" fill="#3a342c"/>
+          <rect x="1200" y="678" width="380" height="3" fill="#3a342c"/>
+
+          <g opacity="0.9">
+            <rect x="1220" y="310" width="40" height="65" fill="url(#prodAlt)"/>
+            <rect x="1270" y="320" width="36" height="55" fill="url(#prod)"/>
+            <rect x="1315" y="305" width="42" height="70" fill="url(#prodAlt)"/>
+            <rect x="1365" y="315" width="38" height="60" fill="url(#prod)"/>
+            <rect x="1412" y="308" width="40" height="67" fill="url(#prodAlt)"/>
+            <rect x="1462" y="312" width="38" height="63" fill="url(#prod)"/>
+            <rect x="1508" y="305" width="42" height="70" fill="url(#prodAlt)"/>
+          </g>
+          <g opacity="0.85">
+            <rect x="1220" y="410" width="44" height="65" fill="url(#prod)"/>
+            <rect x="1272" y="415" width="40" height="60" fill="url(#prodAlt)"/>
+            <rect x="1320" y="408" width="42" height="67" fill="url(#prod)"/>
+            <rect x="1370" y="412" width="38" height="63" fill="url(#prodAlt)"/>
+            <rect x="1416" y="408" width="42" height="67" fill="url(#prod)"/>
+            <rect x="1466" y="415" width="38" height="60" fill="url(#prodAlt)"/>
+            <rect x="1512" y="408" width="42" height="67" fill="url(#prod)"/>
+          </g>
+          <g opacity="0.8">
+            <rect x="1220" y="508" width="40" height="65" fill="url(#prodAlt)"/>
+            <rect x="1268" y="512" width="42" height="61" fill="url(#prod)"/>
+            <rect x="1318" y="505" width="40" height="68" fill="url(#prodAlt)"/>
+            <rect x="1366" y="510" width="44" height="63" fill="url(#prod)"/>
+            <rect x="1418" y="508" width="40" height="65" fill="url(#prodAlt)"/>
+            <rect x="1466" y="512" width="42" height="61" fill="url(#prod)"/>
+            <rect x="1516" y="505" width="40" height="68" fill="url(#prodAlt)"/>
+          </g>
+          <g opacity="0.75">
+            <rect x="1220" y="608" width="42" height="63" fill="url(#prod)"/>
+            <rect x="1270" y="612" width="40" height="59" fill="url(#prodAlt)"/>
+            <rect x="1318" y="605" width="44" height="66" fill="url(#prod)"/>
+            <rect x="1370" y="610" width="40" height="61" fill="url(#prodAlt)"/>
+            <rect x="1418" y="605" width="42" height="66" fill="url(#prod)"/>
+            <rect x="1468" y="610" width="40" height="61" fill="url(#prodAlt)"/>
+            <rect x="1516" y="605" width="42" height="66" fill="url(#prod)"/>
+          </g>
+
+          <!-- ESL tags right shelf -->
+          <g>
+            <rect x="1235" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="1285" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="1330" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="1380" y="378" width="22" height="9" fill="#c8341b" class="esl-tag"/>
+            <rect x="1427" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="1477" y="378" width="22" height="9" fill="#3a342c"/>
+            <rect x="1523" y="378" width="22" height="9" fill="#3a342c"/>
+
+            <rect x="1230" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="1280" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="1328" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="1380" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="1428" y="478" width="22" height="9" fill="#3a342c"/>
+            <rect x="1476" y="478" width="22" height="9" fill="#c8341b" class="esl-tag t3"/>
+            <rect x="1525" y="478" width="22" height="9" fill="#3a342c"/>
+
+            <rect x="1228" y="578" width="22" height="9" fill="#c8341b" class="esl-tag t2"/>
+            <rect x="1278" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="1328" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="1376" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="1428" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="1476" y="578" width="22" height="9" fill="#3a342c"/>
+            <rect x="1526" y="578" width="22" height="9" fill="#3a342c"/>
+          </g>
+
+          <!-- Signal arcs -->
+          <g fill="none" stroke="#c8341b" stroke-width="1" opacity="0.6">
+            <circle cx="1391" cy="383" r="14" class="signal-arc"/>
+            <circle cx="1391" cy="383" r="14" class="signal-arc s2"/>
+          </g>
+          <g fill="none" stroke="#c8341b" stroke-width="1" opacity="0.6">
+            <circle cx="1239" cy="583" r="14" class="signal-arc s3"/>
+            <circle cx="1239" cy="583" r="14" class="signal-arc"/>
+          </g>
+        </g>
+
+        <!-- Floor reflection -->
+        <g opacity="0.15">
+          <rect x="20" y="680" width="380" height="80" fill="#c8341b" filter="blur(8px)"/>
+          <rect x="1200" y="680" width="380" height="80" fill="#c8341b" filter="blur(8px)"/>
+        </g>
+
+      </svg>
+    </div>
+  </div>
+
+  <!-- Overlay content -->
+  <div class="cover-inner">
+
+    <div class="cover-topline">
+      <div class="cover-topline-left reveal in">Le<span style="color:var(--vermillon);font-style:italic;font-family:Fraunces;font-weight:900;letter-spacing:-0.02em;text-transform:none">Linéaire</span> · Édition spéciale</div>
+      <div class="cover-topline-right reveal in">
+        <span class="dot"></span>Stratégie média · Assas
+      </div>
+    </div>
+
+    <div class="cover-middle">
+      <div class="cover-eyebrow reveal in d1">N° 042 — La troisième vague publicitaire</div>
+      <h1 class="cover-title reveal in d2">
+        <span class="line1">Quand le rayon</span>
+        <span class="line2">devient un</span>
+        <span class="line3"><span class="ital">média.</span></span>
+      </h1>
+      <p class="cover-deck reveal in d3">La digitalisation des linéaires comme nouveau canal programmatique. Enquête sur le basculement de 2026 — celui où le magasin physique cesse d'être un point de vente pour devenir un inventaire publicitaire mesurable.</p>
+    </div>
+
+    <div class="cover-bottom">
+      <div class="cover-byline reveal in d4">
+        <div class="item"><strong>Format</strong>Présentation orale · 20 min</div>
+        <div class="item"><strong>Date</strong>Mai 2026</div>
+        <div class="item"><strong>Structure</strong>6 actes · 1 conclusion</div>
+      </div>
+      <div class="scroll-hint reveal in d5">
+        <div>Faire défiler</div>
+        <div class="line-down"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ INTRO VIDEO ============ -->
+<section id="intro-video" data-section="Vidéo d'introduction" data-notes="<strong>Vidéo de mise en contexte (~3-4 min)</strong> — Avant d'entrer dans la problématique, je vous propose cette courte vidéo qui pose le décor visuel et factuel de la digitalisation des rayons. <br><br>Cliquez sur le bouton play pour lancer. <br><br>Pendant la vidéo : observez les éléments clés — étiquettes électroniques, capteurs, plateformes programmatiques. C'est sur cette base technologique que se construit toute la démonstration qui suit. <br><br>Après la vidéo, je scrolle pour entrer dans l'acte I.">
+  <div class="video-wrap">
+    <div class="video-topline reveal">
+      <div class="video-topline-left">Le<span style="color:var(--vermillon);font-style:italic;font-family:Fraunces;font-weight:900;letter-spacing:-0.02em;text-transform:none;margin-left:0.2em">Linéaire</span> · Mise en contexte</div>
+      <div class="video-topline-right">▸ Vidéo d'introduction</div>
+    </div>
+
+    <div class="video-container reveal d1">
+      <div class="video-thumb" id="videoThumb">
+        <img src="https://img.youtube.com/vi/a0gKzmMCOsw/maxresdefault.jpg" alt="Aperçu vidéo" onerror="this.src='https://img.youtube.com/vi/a0gKzmMCOsw/hqdefault.jpg'">
+        <button class="play-button" aria-label="Lancer la vidéo">
+          <div class="play-icon"></div>
+        </button>
+      </div>
+      <iframe class="video-iframe" id="videoIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <div class="video-caption reveal d2">
+      <div class="video-caption-left">
+        <h2>Mise en <em>contexte</em></h2>
+        <p>Cette vidéo introduit les enjeux et la technologie au cœur de la digitalisation des rayons — avant d'entrer dans l'analyse stratégique en six actes.</p>
+      </div>
+      <div class="video-scroll-hint">
+        <div>Puis faire défiler</div>
+        <div class="line-down"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section id="problem" class="fullscreen" data-section="Acte I — Problématique" data-notes="<strong>Acte I — La problématique (2 min)</strong> — Le constat de départ est paradoxal. Le e-commerce a explosé pendant la pandémie, on annonçait la mort du retail physique. Mais aujourd'hui, <strong>la FEVAD relève que 90% des achats se font toujours en magasin</strong>. <br><br>Pendant ce temps, deux pressions arrivent : la disparition programmée des cookies tiers, qui rend le ciblage online de plus en plus fragile. Et la concentration des budgets sur Search et Social, deux écosystèmes saturés. <br><br>Question stratégique pour les marketeurs : comment activer ces 90% restants ? Comment les rendre <em>mesurables</em>, comme on mesure une campagne digitale ? C'est tout l'enjeu du retail media in-store.">
+  <div class="inner">
+    <div class="act-num reveal">Acte I · Problématique</div>
+    <h2 class="section-title reveal d1">Le paradoxe du <em>magasin physique</em></h2>
+    <div class="problem-quote reveal d2" style="margin-top:3rem">
+      <p>Comment digitaliser un espace où <strong>90 %</strong> des achats se réalisent encore — tout en surmontant les obstacles technologiques, économiques et réglementaires qui freinent son adoption ?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARKET 80% ============ -->
+<section class="big-stat-section" data-section="Le chiffre clé" data-notes="<strong>Le chiffre qui change tout (30 s)</strong> — Retenez ce chiffre : <strong>90%</strong>. C'est la part des achats qui se déroulent encore en magasin physique. <br><br>Pour un annonceur, cela signifie que toute sa stratégie digitale ne couvre que 10% du parcours. Le retail media in-store, c'est l'opportunité de toucher les 90% restants — mais cette fois de façon mesurable.">
+  <div class="big-stat-inner">
+    <div class="big-stat-label reveal">Le chiffre qui change tout</div>
+    <div class="big-stat-number reveal d1"><span class="ital">90</span><span style="font-size:0.5em">%</span></div>
+    <div class="big-stat-caption reveal d2">des achats se réalisent encore en magasin physique. Source FEVAD, 2024.</div>
+  </div>
+</section>
+
+<!-- ============ MARKET ============ -->
+<section id="market" class="contained" data-section="Acte II — Le marché" data-notes="<strong>Acte II — Le marché (2 min)</strong> — Le marché du retail media est désormais qualifié de <strong>troisième vague publicitaire</strong> après Search et Social. Trois chiffres à retenir :<br><br><strong>1,46 Md€</strong> en France en 2025 (+9,2%) — c'est encore modeste, mais la pente est forte. <strong>17 Md€</strong> en Europe en 2025, projection à 31 Md€ d'ici 2028. Et surtout : la composante in-store, encore marginale, a fait <strong>+47% sur la seule année 2025</strong>. <br><br>Côté shoppers : 76% des Français ont une attitude positive — c'est inhabituel pour de la pub, et c'est ce qui rassure les annonceurs.">
+  <div class="inner">
+    <div class="act-num reveal">Acte II · Marché</div>
+    <h2 class="section-title reveal d1">Une croissance qui <em>dépasse</em> celle du digital classique</h2>
+    <p class="lead reveal d2">Le retail media s'impose comme la <em>troisième vague</em> publicitaire mondiale — après Search et Social, devant tout le reste.</p>
+
+    <div class="stats-grid">
+      <div class="stat-cell reveal d2">
+        <div class="stat-num"><span class="ital">1,46</span><span class="unit">Md€</span></div>
+        <div class="stat-label">Marché France 2025<br>Source PwC</div>
+      </div>
+      <div class="stat-cell reveal d3">
+        <div class="stat-num"><span class="ital">17</span><span class="unit">Md€</span></div>
+        <div class="stat-label">Marché Europe 2025<br>Projection 31 Md€ en 2028</div>
+      </div>
+      <div class="stat-cell reveal d4">
+        <div class="stat-num"><span class="ital">+20</span><span class="unit">%</span></div>
+        <div class="stat-label">Croissance mondiale 2025<br>Source eMarketer</div>
+      </div>
+      <div class="stat-cell reveal d5">
+        <div class="stat-num"><span class="ital">+47</span><span class="unit">%</span></div>
+        <div class="stat-label">Croissance In-store 2025<br>Segment à plus forte progression</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem">
+      <p class="reveal" style="font-family:'Inter',sans-serif;font-size:1rem;line-height:1.7">L'ACPM a comptabilisé <strong>2,2 milliards de spots DOOH</strong> certifiés sur les neuf premiers mois de 2025 (+27%). Le DOOH retail devient un canal mainstream.</p>
+      <p class="reveal d1" style="font-family:'Inter',sans-serif;font-size:1rem;line-height:1.7">Côté shoppers, <strong>76% des Français</strong> ont une attitude positive envers ces nouveaux médias en magasin (Kantar Shopper Trends 2025) — un score supérieur au display web.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDGESENSE (WOW) ============ -->
+<section id="edgesense" data-section="Acte III — EdgeSense ★" data-notes="<strong>Acte III — EdgeSense, le cœur de la démonstration (4 min)</strong> — C'est <em>le</em> moment clé de la présentation. Prenez votre temps.<br><br>EdgeSense, c'est la plateforme de VusionGroup — l'entreprise française qui équipe Walmart aux US, Carrefour ici, Monoprix, Leclerc. C'est la couche technique qui transforme un rayon en média.<br><br><strong>3 briques :</strong><br>1) L'infrastructure IoT : des rails Bluetooth-LE, étiquettes électroniques (ESL), géoloc indoor au centimètre. C'est le <em>support physique</em>.<br>2) VusionCloud + IA Captana : des micro-caméras qui scannent le rayon en permanence. Elles détectent ruptures, erreurs de prix, mauvaises implantations. C'est le <em>cerveau</em>.<br>3) Engage : le module retail media qui active la pub sur ces ESL et écrans, connecté aux DSP classiques (The Trade Desk, DV360). C'est <em>le canal</em>.<br><br>Les résultats Monoprix sont parlants : ruptures réduites de 5% à 2%, +2,5 points de détention = +0,6 point de CA. Carrefour Market : -50% de ruptures.<br><br>Insister : c'est exactement l'architecture qui manquait pour faire du programmatique au sens vrai.">
+  <div class="inner edge-hero">
+    <div class="act-num reveal">Acte III · Étude de cas <span style="color:var(--gold);margin-left:0.5rem">★</span></div>
+    <h2 class="section-title reveal d1">EdgeSense — <em>le rayon connecté</em></h2>
+    <p class="lead reveal d2">La plateforme IoT de VusionGroup qui équipe Walmart, Carrefour, Monoprix et Leclerc. L'architecture qui transforme le linéaire en média programmatique.</p>
+  </div>
+
+  <div class="inner">
+    <div class="edge-diagram">
+      <div class="edge-card reveal d2">
+        <div class="num">Brique 01 · Support</div>
+        <h3>Infrastructure IoT</h3>
+        <p>Rails connectés Bluetooth-LE avec géolocalisation indoor ultra-précise. Une seule pile par rail. Système click-in / click-out. ESL Hermes (1,5" à 2,6") avec LED RGB intégrée. Communication device-to-device en temps réel.</p>
+        <div class="clients"><strong>Clients :</strong> Walmart (USA, déploiement national) · Carrefour (Europe, 150 M€) · Monoprix · Leclerc.</div>
+      </div>
+      <div class="edge-card reveal d3">
+        <div class="num">Brique 02 · Cerveau</div>
+        <h3>VusionCloud &amp; IA Captana</h3>
+        <p>Micro-caméras analysant les rayons en continu. Détection automatique des ruptures, des erreurs d'implantation et des écarts de prix. Vision par ordinateur entraînée sur des millions d'images de gondoles.</p>
+        <div class="clients"><strong>Résultats Monoprix :</strong> taux de rupture 5 % → 2 % · objectif 1 %.</div>
+      </div>
+      <div class="edge-card reveal d4">
+        <div class="num">Brique 03 · Canal</div>
+        <h3>Engage — Retail Media</h3>
+        <p>Module d'activation publicitaire directe sur ESL et écrans. Contenus ciblés diffusés en temps réel selon stock, heure, profil shopper. Connexion aux DSP existants — The Trade Desk, DV360, Criteo.</p>
+        <div class="clients"><strong>Avenir :</strong> 5G latence zéro · IA générative · interopérabilité cross-retailers.</div>
+      </div>
+    </div>
+
+    <div class="edge-results">
+      <div class="act-num reveal" style="margin-bottom:1.5rem">Résultats mesurés en production</div>
+      <div class="edge-results-grid">
+        <div class="edge-result reveal">
+          <div class="big">+2,5 pts</div>
+          <div class="who">Monoprix</div>
+          <div class="what">Taux de détention produit → +0,6 pt de chiffre d'affaires.</div>
+        </div>
+        <div class="edge-result reveal d1">
+          <div class="big">−50 %</div>
+          <div class="who">Carrefour Market</div>
+          <div class="what">Réduction des ruptures de linéaire constatées.</div>
+        </div>
+        <div class="edge-result reveal d2">
+          <div class="big">12 000</div>
+          <div class="who">Monoprix</div>
+          <div class="what">Capteurs déployés sur 107 magasins en France.</div>
+        </div>
+        <div class="edge-result reveal d3">
+          <div class="big">150 M€</div>
+          <div class="who">Carrefour</div>
+          <div class="what">Investissement annoncé · 15 500 magasins d'ici 2030.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALLIANCES ============ -->
+<section id="alliances" class="contained" data-section="Acte IV — Alliances 2026" data-notes="<strong>Acte IV — L'écosystème français (3 min)</strong> — 2026 est l'année de l'industrialisation. Quatre annonces majeures à retenir :<br><br><strong>Carrefour × Vusion (18 février 2026, VivaTech)</strong> — c'est l'événement marquant. 15 500 magasins équipés d'ici 2030. 150 M€ d'investissement. C'est le plus gros deal européen jamais signé sur ce sujet.<br><br><strong>Unlimitail (Carrefour + Publicis, joint-venture 51/49)</strong> — 13 retailers partenaires, 120 millions de clients fidélité. Janvier 2026 : lancement de la mesure online-offline automatique. 67% des ventes Carrefour viennent de clients encartés — c'est cette data qui vaut de l'or.<br><br><strong>Boulanger × Valiuz × Imediacenter</strong> et <strong>Auchan × Havas × 366 (Claire_)</strong> complètent le tableau. Tout le monde se positionne.<br><br>Insister sur le fait que ce n'est plus de l'expérimentation, c'est de l'industrialisation.">
+  <div class="inner">
+    <div class="act-num reveal">Acte IV · Écosystème français</div>
+    <h2 class="section-title reveal d1">L'année des <em>alliances</em></h2>
+    <p class="lead reveal d2">2026 marque l'industrialisation du secteur. Les annonces s'enchaînent — chacun se positionne pour la course aux médias programmatiques in-store.</p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal d2">
+        <div class="timeline-date">18·02·2026</div>
+        <div class="timeline-content">
+          <h4>Carrefour × Vusion Group</h4>
+          <p>Annoncé à VivaTech : équipement de 15 500 hypermarchés et supermarchés d'ici 2030. Investissement de 150 M€. Le plus grand déploiement européen de rayons connectés à ce jour.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal d3">
+        <div class="timeline-date">Janv. 2026</div>
+        <div class="timeline-content">
+          <h4>Unlimitail (Carrefour + Publicis)</h4>
+          <p>Joint-venture 51/49 créée en juin 2023 — 13 retailers partenaires, 120 millions de clients fidélité, 1,5 Md de pages vues mensuelles. Mesure automatique online–offline lancée. 67 % des ventes Carrefour sont attribuées aux clients encartés.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal d4">
+        <div class="timeline-date">Nov. 2025</div>
+        <div class="timeline-content">
+          <h4>Boulanger × Valiuz × Imediacenter</h4>
+          <p>15 annonceurs déjà actifs, 7 écrans DOOH de 37" installés en linéaires. Déploiement sur 100 magasins prévu en 2026.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal d5">
+        <div class="timeline-date">2026</div>
+        <div class="timeline-content">
+          <h4>Auchan × Havas × 366 — Plateforme Claire_</h4>
+          <p>300+ deals déjà activés, 200 utilisateurs actifs. Modèle programmatique désintermédié, CPM compétitifs, audience planning piloté par IA.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MECHANIC ============ -->
+<section id="mechanic" class="contained" data-section="Mécanique du canal" data-notes="<strong>La mécanique programmatique (2 min)</strong> — Comment ça fonctionne concrètement ? Deux mécanismes.<br><br><strong>1) L'achat en temps réel (RTB)</strong> : on applique au monde physique la même mécanique que pour une bannière web. L'inventaire est valorisé au CPM. Enchères automatisées via SSP retail.<br><br><strong>2) Le ciblage</strong> : c'est là que le retail media écrase tous les autres canaux. Carrefour+ a 80 millions de clients monde, avec historique transactionnel complet. Pas de cookies, pas de probabilités — de la donnée d'achat réelle. <br><br>À ça on ajoute la localisation rayon précise (EdgeSense), la synchro stock temps réel, et la DCO (Dynamic Creative Optimization) : la pub s'adapte automatiquement au profil, à l'heure, à la météo, au stock.<br><br>Le mot-clé : <em>data first-party transactionnelle</em>.">
+  <div class="inner">
+    <div class="act-num reveal">Mécanique du canal</div>
+    <h2 class="section-title reveal d1">Comment <em>achète-t-on</em> un rayon ?</h2>
+    <p class="lead reveal d2">Le programmatique in-store repose sur deux mécanismes : l'achat en temps réel et le ciblage par données transactionnelles.</p>
+
+    <div class="mech-grid">
+      <div class="mech-card reveal d2">
+        <div class="num">01</div>
+        <h3>Achat temps réel</h3>
+        <p>Real-Time Bidding appliqué aux espaces in-store. Inventaire valorisé au CPM selon audience et contexte. Private marketplace pour les grandes marques FMCG. Enchères automatisées via SSP retail.</p>
+      </div>
+      <div class="mech-card reveal d3">
+        <div class="num">02</div>
+        <h3>Ciblage &amp; personnalisation</h3>
+        <p>L'avantage décisif du retail media — la donnée first-party transactionnelle.</p>
+        <ul>
+          <li>Carrefour+ : 80 M clients monde, historique d'achat complet</li>
+          <li>Localisation rayon précise via EdgeSense</li>
+          <li>Synchronisation stock en temps réel</li>
+          <li>DCO : visuels adaptés automatiquement au profil shopper</li>
+          <li>IA générative : création de contenu en temps réel</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENCHMARK ============ -->
+<section id="benchmark" class="contained" data-section="Acte V — Benchmark international" data-notes="<strong>Acte V — Benchmark international (2,5 min)</strong> — Tour rapide des grands modèles :<br><br><strong>USA</strong> : leader absolu. Amazon Advertising pèse 60 Md$ en 2025. 84% des budgets mondiaux y sont concentrés. L'in-store est encore &lt;1% mais +47% sur l'année.<br><br><strong>UK</strong> : marché le plus mature d'Europe. Tesco, Sainsbury's. DOOH retail très développé — Ströer × Tesco = 2 000 écrans.<br><br><strong>Chine</strong> : modèle intégré unique. Livestream commerce + IA + paiement mobile dans un seul super-app (Alibaba). In-store et online fusionnés. C'est probablement vers ça qu'on va.<br><br><strong>Japon</strong> : qualité premium. 5G, AR shopping, secteurs phares électronique et cosmétique.<br><br><strong>France</strong> : 1,46 Md€. Retard structurel vs USA, mais rattrapage rapide. RGPD plus contraignant — handicap ou atout différenciant ? Question ouverte pour le débat.">
+  <div class="inner">
+    <div class="act-num reveal">Acte V · Benchmark</div>
+    <h2 class="section-title reveal d1">Cinq modèles, une seule <em>trajectoire</em></h2>
+    <p class="lead reveal d2">Les États-Unis dominent en volume, le Royaume-Uni en maturité, la Chine en intégration, le Japon en qualité d'expérience. La France accélère.</p>
+
+    <div class="countries">
+      <div class="country reveal d2">
+        <div class="name">États-Unis</div>
+        <p><strong>Leader mondial.</strong> Amazon Advertising = 60 Md$ en 2025. Walmart Connect en deuxième position. 84 % des budgets mondiaux concentrés. In-store &lt;1 % mais +47 % en 2025. Walmart déploie EdgeSense au niveau national.</p>
+      </div>
+      <div class="country reveal d3">
+        <div class="name">Royaume-Uni</div>
+        <p><strong>Marché le plus mature d'Europe.</strong> Tesco Media &amp; Insight, Sainsbury's Nectar360. DOOH retail très développé — Ströer × Tesco totalisent 2 000 écrans. Tests AR/VR en magasin.</p>
+      </div>
+      <div class="country reveal d4">
+        <div class="name">Chine</div>
+        <p><strong>Modèle intégré unique.</strong> Alibaba, JD.com, Pinduoduo opèrent un continuum livestream commerce + IA d'hyper-personnalisation + paiement mobile. In-store et online totalement fusionnés.</p>
+      </div>
+      <div class="country reveal d5">
+        <div class="name">Japon</div>
+        <p><strong>Qualité premium.</strong> 5G, AR shopping, expériences de haute technicité en rayon. Secteurs phares : électronique grand public, cosmétique, luxe.</p>
+      </div>
+      <div class="country france reveal d6">
+        <div class="name">France · l'accélération</div>
+        <p><strong>1,46 Md€ en 2025 (+9,2 %).</strong> Trio de tête : Carrefour/Unlimitail, Leclerc, Auchan. Retard structurel vs USA mais rattrapage rapide. Réglementation RGPD nettement plus contraignante que dans les pays anglo-saxons — handicap réel ou atout différenciant ? Tout l'enjeu de la fin de cette présentation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAILS ============ -->
+<section id="fails" class="contained" data-section="Acte VI — Ce qui marche" data-notes="<strong>Acte VI — Fails et succès (2 min)</strong> — Toutes les expérimentations n'ont pas fonctionné. Trois constats :<br><br><strong>Ce qui échoue</strong> : le sur-ciblage (40% des consos jugent les pubs ciblées intrusives, IFOP). La fragmentation des outils — 5 à 6 réseaux par marque, reporting hétérogène. Les écrans posés sans stratégie publicitaire = ROI nul.<br><br><strong>Ce qui marche</strong> : la contextualisation (pub yaourts au rayon frais = +20% uplift). La synchro online/offline (+18 pts intention d'achat). ROAS moyen first-party +300% selon IAB Europe.<br><br><strong>Ce qui va marcher</strong> : IA générative, commerce agentique, clean rooms data. Trois leviers à surveiller.<br><br><strong>Le mur RGPD</strong> : 85% des Français disent que la protection des données est cruciale, 80% cesseraient d'acheter à une marque qui les exploite sans consentement. Les caméras en rayon = terrain réglementaire encore non balisé. C'est LE point dur.">
+  <div class="inner">
+    <div class="act-num reveal">Acte VI · Ce qui échoue, ce qui marche</div>
+    <h2 class="section-title reveal d1">Les <em>fails</em> et les leviers</h2>
+    <p class="lead reveal d2">Quatre ans d'expérimentations ont révélé ce qui fonctionne — et ce qui doit être abandonné.</p>
+
+    <div class="fails-grid">
+      <div class="fails-card bad reveal d2">
+        <h3><span class="symbol">✕</span>Ce qui échoue</h3>
+        <p>Sur-ciblage intrusif jugé pénible par 40 % des shoppers (IFOP). Formats mal intégrés au parcours client. Écrans allumés en permanence sans contenu pertinent. Infrastructures déployées sans stratégie publicitaire — ROI nul. Fragmentation : 5–6 réseaux retail media par marque, reporting impossible à unifier.</p>
+      </div>
+      <div class="fails-card good reveal d3">
+        <h3><span class="symbol">✓</span>Ce qui marche</h3>
+        <p>Contextualisation rayon : pub yaourts au rayon frais = <strong>+20 % d'uplift ventes</strong> (In-Store Media 2024). Synchronisation online/offline : <strong>+18 points d'intention d'achat</strong>. ROAS first-party moyen <strong>+300 %</strong> (IAB Europe). Formats courts &lt;6 s en tête de gondole. DCO contextuelle.</p>
+      </div>
+      <div class="fails-card future reveal d4">
+        <h3><span class="symbol">↗</span>Ce qui va marcher</h3>
+        <p>IA générative pour création automatisée de visuels publicitaires contextuels. Commerce agentique : agents IA qui achètent pour le compte du consommateur (déplace le ciblage <em>avant</em> l'entrée en magasin). Clean rooms data sans transfert direct. Standardisation IAB/OAAA.</p>
+      </div>
+      <div class="fails-card warn reveal d5">
+        <h3><span class="symbol">⚠</span>Le mur RGPD</h3>
+        <p><strong>85 % des Français</strong> considèrent la protection des données comme cruciale. <strong>80 % cesseraient d'acheter</strong> si leurs données étaient utilisées sans consentement. Les caméras en rayon collectent potentiellement de la donnée biométrique — terrain encore non balisé. Enjeu : trouver l'équilibre personnalisation / vie privée.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENJEUX ============ -->
+<section id="enjeux" class="contained" data-section="Les défis structurels" data-notes="<strong>Les trois défis structurels (1,5 min)</strong> — Pour devenir un canal mature, le retail media in-store doit franchir trois obstacles :<br><br><strong>1) L'investissement</strong> : 150 M€ pour Carrefour seul. Pour les retailers indépendants ou les chaînes secondaires, c'est une barrière d'entrée massive. ROI sur 5 à 10 ans.<br><br><strong>2) La fragmentation</strong> : sans standardisation IAB/OAAA, chaque marque doit gérer 5-6 outils différents. Le Panorama de l'Alliance Digitale publié en 2025 commence à poser un référentiel commun, mais on est loin d'une norme universelle.<br><br><strong>3) Le RGPD</strong> : déjà évoqué — mais c'est <em>le</em> point dur français. Les caméras en rayon collectent potentiellement de la donnée biométrique. Sans cadre légal clair, c'est un risque réputationnel énorme.">
+  <div class="inner">
+    <div class="act-num reveal">Défis structurels</div>
+    <h2 class="section-title reveal d1">Les trois <em>verrous</em></h2>
+    <p class="lead reveal d2">Pour que le retail media in-store devienne un canal programmatique mature, trois obstacles doivent être levés.</p>
+
+    <div class="enjeux-grid">
+      <div class="enjeu reveal d2">
+        <div class="big-num">01</div>
+        <h3>Investissement infrastructure</h3>
+        <p><strong>150 M€</strong> pour Carrefour seul. Coût ESL + rails + caméras + cloud. ROI sur 5 à 10 ans. Barrière à l'entrée majeure pour les retailers indépendants et les chaînes secondaires.</p>
+      </div>
+      <div class="enjeu reveal d3">
+        <div class="big-num">02</div>
+        <h3>Fragmentation &amp; standardisation</h3>
+        <p>Multiplicité des réseaux non connectés. Pas de format standard inter-retailers. <strong>Alliance Digitale</strong> publie en 2025 le <em>Panorama de l'Activation Retail Media In-Store</em> pour poser un référentiel commun.</p>
+      </div>
+      <div class="enjeu reveal d4">
+        <div class="big-num">03</div>
+        <h3>RGPD &amp; acceptabilité</h3>
+        <p>Caméras en rayon = collecte potentiellement biométrique, non balisée. <strong>80 % des consommateurs</strong> quittent une marque qui utilise leurs données sans consentement. Nécessité d'une gouvernance data transparente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCLUSION ============ -->
+<section id="conclusion" data-section="Conclusion" data-notes="<strong>Conclusion (1,5 min)</strong> — Je conclus.<br><br>Trois facteurs convergent pour faire de 2026 l'année du basculement : la fin programmée des cookies tiers qui rend les données first-party incontournables. La maturation des standards (IAB, Alliance Digitale). Et le ROI désormais démontré par les déploiements pilotes — Monoprix, Carrefour Market, Walmart.<br><br><strong>La question stratégique qui reste ouverte</strong> : qui va capter la valeur ? Les retailers en devenant des régies publicitaires ? Les agences en se positionnant comme orchestrateurs cross-réseaux ? Les pure players type VusionGroup en imposant leurs standards ?<br><br>Mon hypothèse : un partage tripartite. Chacun cède un peu pour gagner beaucoup. Le rayon, jadis simple théâtre du commerce, devient un actif média à part entière.<br><br>Merci. Je suis disponible pour vos questions.">
+  <div class="conclusion-inner">
+    <div class="conclusion-kicker reveal">Conclusion</div>
+    <h2 class="conclusion-statement reveal d1">Le rayon, jadis simple théâtre du commerce,<br>devient un <strong>actif média</strong><br>à part entière.</h2>
+    <div class="conclusion-tagline reveal d3">— Fin de la présentation · Questions ouvertes —</div>
+  </div>
+</section>
+
+<script>
+// ========== VIDEO INTRO ==========
+const videoThumb = document.getElementById('videoThumb');
+const videoIframe = document.getElementById('videoIframe');
+if (videoThumb && videoIframe) {
+  const launchVideo = (e) => {
+    if (e) e.preventDefault();
+    videoIframe.src = 'https://www.youtube-nocookie.com/embed/a0gKzmMCOsw?autoplay=1&rel=0&modestbranding=1';
+    videoIframe.classList.add('active');
+    videoThumb.style.display = 'none';
+  };
+  videoThumb.addEventListener('click', launchVideo);
+  const playBtn = videoThumb.querySelector('.play-button');
+  if (playBtn) playBtn.addEventListener('click', launchVideo);
+}
+
+// ========== ANIMATED REVEAL ==========
+const reveals = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+reveals.forEach(el => revealObserver.observe(el));
+
+// ========== SCROLL PROGRESS ==========
+const progressBar = document.getElementById('progress');
+const masthead = document.getElementById('masthead');
+const sideNav = document.getElementById('sideNav');
+const kbdHint = document.getElementById('kbdHint');
+
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const percent = (scrollTop / docHeight) * 100;
+  progressBar.style.width = percent + '%';
+
+  if (scrollTop > 100) {
+    masthead.classList.add('visible');
+    sideNav.classList.add('visible');
+    kbdHint.classList.add('visible');
+  } else {
+    masthead.classList.remove('visible');
+    sideNav.classList.remove('visible');
+    kbdHint.classList.remove('visible');
+  }
+});
+
+// ========== SIDE NAV ==========
+const sections = document.querySelectorAll('section[data-section]');
+sections.forEach((sec, i) => {
+  const item = document.createElement('div');
+  item.className = 'side-nav-item';
+  item.innerHTML = `<span class="label">${sec.dataset.section}</span><span class="dot"></span>`;
+  item.addEventListener('click', () => {
+    sec.scrollIntoView({ behavior: 'smooth' });
+  });
+  sideNav.appendChild(item);
+});
+
+const navItems = document.querySelectorAll('.side-nav-item');
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = Array.from(sections).indexOf(entry.target);
+      navItems.forEach((item, i) => {
+        item.classList.remove('active', 'passed');
+        if (i < idx) item.classList.add('passed');
+        if (i === idx) item.classList.add('active');
+      });
+      // Update presenter notes for this section
+      updateNotes(entry.target);
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(sec => sectionObserver.observe(sec));
+
+// ========== PRESENTER NOTES ==========
+const notesPanel = document.getElementById('notes');
+const notesBody = document.getElementById('notesBody');
+const notesSectionName = document.getElementById('notesSection');
+let currentSection = sections[0];
+
+function updateNotes(section) {
+  currentSection = section;
+  notesBody.innerHTML = section.dataset.notes || 'Aucune note.';
+  notesSectionName.textContent = section.dataset.section || '';
+}
+updateNotes(sections[0]);
+
+// ========== KEYBOARD ==========
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if (e.key === 'n' || e.key === 'N') {
+    e.preventDefault();
+    notesPanel.classList.toggle('visible');
+  }
+  if (e.key === 'f' || e.key === 'F') {
+    e.preventDefault();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+    e.preventDefault();
+    const idx = Array.from(sections).indexOf(currentSection);
+    const next = sections[Math.min(idx + 1, sections.length - 1)];
+    next.scrollIntoView({ behavior: 'smooth' });
+  }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    const idx = Array.from(sections).indexOf(currentSection);
+    const prev = sections[Math.max(idx - 1, 0)];
+    prev.scrollIntoView({ behavior: 'smooth' });
+  }
+  if (e.key === 'Home') {
+    e.preventDefault();
+    sections[0].scrollIntoView({ behavior: 'smooth' });
+  }
+  if (e.key === 'End') {
+    e.preventDefault();
+    sections[sections.length - 1].scrollIntoView({ behavior: 'smooth' });
+  }
+});
+
+// ========== ANIMATED COUNT-UP FOR STATS ==========
+const statNums = document.querySelectorAll('.stat-num .ital, .big-stat-number .ital, .edge-result .big');
+const numberObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const finalText = el.textContent;
+      const match = finalText.match(/(-?\+?)(\d+(?:[,.]\d+)?)/);
+      if (!match) return;
+      const prefix = match[1];
+      const numStr = match[2];
+      const isDecimal = numStr.includes(',') || numStr.includes('.');
+      const target = parseFloat(numStr.replace(',', '.'));
+      const suffix = finalText.substring(match[0].length);
+      const duration = 1400;
+      const start = performance.now();
+      function animate(t) {
+        const elapsed = t - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+        const display = isDecimal ? current.toFixed(2).replace('.', ',') : Math.round(current).toString();
+        el.textContent = prefix + display + suffix;
+        if (progress < 1) requestAnimationFrame(animate);
+        else el.textContent = finalText;
+      }
+      requestAnimationFrame(animate);
+      numberObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+statNums.forEach(el => numberObserver.observe(el));
+</script>
+</body>
+</html>
